@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fdfcfb">
+<title>ملف</title>
+<style>
+  :root{--bg:#fdfcfb;--card:#ffffff;--ink:#4d3533;--ink2:rgba(77,53,51,.7);--ink3:rgba(77,53,51,.45);--line:rgba(77,53,51,.2);--red:#ed313e}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Helvetica Neue",Arial,"Segoe UI",Tahoma,sans-serif}
+  .card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 22px}
+  h1{font-size:17px;margin:0 0 16px;font-weight:600;color:var(--ink)}
+  label{display:block;font-size:13px;color:var(--ink2);margin-bottom:8px}
+  input{width:100%;padding:12px 14px;font-size:16px;font-family:inherit;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:12px;outline:none}
+  input:focus{border-color:var(--ink3)}
+  button{margin-top:12px;width:100%;padding:12px 16px;font-size:15px;font-family:inherit;font-weight:600;
+    color:#fdfcfb;background:var(--ink);border:0;border-radius:12px;cursor:pointer}
+  button:active{opacity:.9}
+  .msg{margin:12px 0 0;font-size:13px;color:var(--ink2);min-height:18px}
+  .out{margin-top:16px;display:none}
+  .out.on{display:block}
+  .out a{display:block;text-align:center;padding:13px 16px;font-size:15px;font-weight:600;text-decoration:none;
+    color:#fdfcfb;background:var(--red);border-radius:12px}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>ملف محمي</h1>
+  <form id="f" autocomplete="off">
+    <label for="p">كلمة السر</label>
+    <input id="p" type="password" name="p" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go">
+    <button type="submit">افتح</button>
+  </form>
+  <p class="msg" id="m"></p>
+  <div class="out" id="o"><a id="a" download="MoGo-1.1.apk" rel="noopener">تحميل الملف</a></div>
+</main>
+<script>
+(function(){
+  var K = "db9da985098fb21f7ef19b50781107bf639e7c200405ae9c1ff6733b3dbe175e";
+  var U = "azcuYXBr";
+  function hex(buf){
+    var b = new Uint8Array(buf), s = "";
+    for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
+    return s;
+  }
+  function sha256(text){
+    var enc = new TextEncoder().encode(text);
+    return crypto.subtle.digest("SHA-256", enc).then(hex);
+  }
+  var f = document.getElementById("f"), p = document.getElementById("p"),
+      m = document.getElementById("m"), o = document.getElementById("o"), a = document.getElementById("a");
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = p.value.replace(/^\s+|\s+$/g, "");
+    if (!v) return;
+    sha256(v).then(function(h){
+      if (h === K) {
+        a.href = atob(U);
+        o.classList.add("on");
+        m.textContent = "";
+        p.value = "";
+        p.setAttribute("disabled", "disabled");
+        f.querySelector("button").setAttribute("disabled", "disabled");
+      } else {
+        m.textContent = "مش صح، جرّب تاني.";
+        p.value = "";
+        p.focus();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
